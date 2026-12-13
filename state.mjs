@@ -20,6 +20,7 @@ function readUpdate(value) {
   if (!latest) return null
   return {
     latest,
+    prerelease: Boolean(value.prerelease),
     url: text(value.url, 300),
     notes: text(value.notes, 400),
     publishedAt: text(value.publishedAt, 40),

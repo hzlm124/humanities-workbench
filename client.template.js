@@ -932,11 +932,11 @@ const PROXY = '/humanities-workbench/proxy';
           .catch(function (e) { setProxyBusy(false); setNotice('代理设置失败：' + String((e && e.message) || e)); });
       };
       const version = (data && data.version) || (D && D.version) || '';
-      const updateNote = !upd ? '' : (upd.error ? '查不到上游：' + upd.error : (upd.behind ? '上游已到 ' + upd.latest : (upd.latest ? '已是最新 ' + upd.latest : '')));
+      const updateNote = !upd ? '' : (upd.error ? '查不到上游：' + upd.error : (upd.behind ? '上游已到 ' + upd.latest + (upd.prerelease ? '（预发布）' : '') : (upd.latest ? '已是最新 ' + upd.latest : '')));
       const updateLink = upd && upd.behind ? (upd.url || '') : '';
       const menu = [
         { key: 'refresh', label: '刷新', title: '重新读取当前配置的数据', disabled: state.busy, run: function () { load(configId); } },
-        { key: 'update', label: updateBusy ? '检查更新中' : '检查更新', title: '向 GitHub 取最新 Release，六小时内不重复请求', disabled: updateBusy, run: function () { loadUpdate(true); } },
+        { key: 'update', label: updateBusy ? '检查更新中' : '检查更新', title: '向 GitHub 取上游最新版本，正式版与预发布版按完整版本号比较，六小时内不重复请求', disabled: updateBusy, run: function () { loadUpdate(true); } },
         { key: 'new', label: '新建配置', title: '先问一组问题，再按回答生成一套配置与配套前端', run: function () { askWizard('new', D.config); } },
         { key: 'refine', label: '完善配置', title: '读当前这套配置与最近的使用，提出增量改动，只改这一套', run: function () { askWizard('refine', D.config); } },
         { key: 'export', label: '导出', title: '把当前这套配置导出成 Markdown', run: function () { props.exportMd && props.exportMd(D, current); } },
