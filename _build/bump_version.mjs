@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const file = new URL('../package.json', import.meta.url)
 const target = String(process.argv[2] || '').trim()
-if (!/^\d+\.\d+\.\d+$/.test(target)) {
-  console.error('usage: node _build/bump_version.mjs <major.minor.patch>')
+if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(target)) {
+  console.error('usage: node _build/bump_version.mjs <major.minor.patch[-prerelease]>')
   process.exit(2)
 }
 const pkg = JSON.parse(readFileSync(file, 'utf8'))

@@ -174,7 +174,7 @@ const grabShape = grabTool && grabTool.parameters.properties.mode && Array.isArr
 const searchShape = searchTool && searchTool.parameters.properties.engine && Array.isArray(searchTool.parameters.properties.engine.enum)
 
 const biliShape = Boolean(tools.get('hw_bili') && tools.get('hw_bili').parameters.properties.kind)
-const toolsOk = tools.size === 14 && Boolean(auditShape) && Boolean(graphShape) && Boolean(grabShape) && Boolean(searchShape) && biliShape
+const toolsOk = tools.size === 15 && Boolean(auditShape) && Boolean(graphShape) && Boolean(grabShape) && Boolean(searchShape) && biliShape
 const redacted = Boolean(statusBody.browser) && !('port' in statusBody.browser) && !('profile' in statusBody.browser) && !('version' in statusBody.browser)
 console.log('browser_redacted=' + redacted)
 const browserOk = routes.has(BROWSER_PATH) && getStatus === 405 && Boolean(browserRoute.handler) && redacted &&
@@ -186,6 +186,11 @@ const termOk = data.terms.total === 16 && termHit.hits.length === 1 && termHit.h
   termMiss.hits.length === 0 && termMiss.hint && termAll.total === 16
 console.log('term_checks=' + (termOk ? 'OK' : 'FAIL'))
 console.log('tool_shape_bad=' + bad.length)
-const pass = toolsOk && toolChecks && bad.length === 0 && browserOk && termOk && digestOk && switchOk && routes.size === 8 && routes.has('/humanities-workbench/update')
+const proxyRoute = routes.get('/humanities-workbench/proxy')
+const proxyGet = { statusCode: 0, setHeader() {}, end() {} }
+if (proxyRoute) proxyRoute.handler({ method: 'GET' }, proxyGet)
+const proxyOk = Boolean(proxyRoute) && proxyGet.statusCode === 405
+console.log('proxy_route=' + (proxyOk ? 'OK' : 'FAIL'))
+const pass = toolsOk && toolChecks && bad.length === 0 && browserOk && termOk && digestOk && switchOk && proxyOk && routes.size === 9 && routes.has('/humanities-workbench/update')
 console.log(pass ? 'OK' : 'FAIL')
 process.exit(pass ? 0 : 1)

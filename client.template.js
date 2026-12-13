@@ -11,8 +11,9 @@ window.__ModuleLoader__.load({
     const VIEW_KEY = 'humanitiesWorkbench.view';
     const CFG_KEY = 'humanitiesWorkbench.config';
     const MODE_KEY = 'humanitiesWorkbench.mode';
-const DATA = '/humanities-workbench/data.json';
-const UPD = '/humanities-workbench/update';
+    const DATA = '/humanities-workbench/data.json';
+const PROXY = '/humanities-workbench/proxy';
+    const UPD = '/humanities-workbench/update';
     const CONFIGS = '/humanities-workbench/configs.json';
 
     const DICTS = {
@@ -22,100 +23,190 @@ const UPD = '/humanities-workbench/update';
 
     const SNAPSHOT = __DATA__;
 
+    /** Serif stack for headings and quotations; body text keeps the host sans. */
+    const SERIF = '"Songti SC","Noto Serif SC","Iowan Old Style",Palatino,Georgia,serif';
+
     const CSS = [
-      '.hw{height:100%;overflow:auto;overflow-x:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}',
+      '/* 基线：容器、字号阶梯、衬线 */',
+      '.hw{height:100%;overflow:auto;overflow-x:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.75;-webkit-text-size-adjust:100%}',
       '.hw *{box-sizing:border-box}',
-      '.hw-wrap{padding:26px 32px 72px}',
-      '.hw-head{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}',
-      '.hw-title{margin:0;font:600 21px/1.3 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.01em}',
-      '.hw-dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--dsw-alias-state-idle-primary);margin-right:6px;vertical-align:1px}',
-      '.hw-dot.live{background:var(--dsw-alias-state-success-primary)}',
-      '.hw-dot.bad{background:var(--dsw-alias-state-error-primary)}',
-      '.hw-pickbtn{appearance:none;border:none;background:none;font:inherit;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer;padding:6px 4px;min-height:30px;max-width:100%;border-bottom:1px dotted var(--dsw-alias-border-l1)}',
-      '.hw-pickname{display:inline-block;max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}',
-      '.hw-caret{margin-left:5px;opacity:.55;font-size:9px}',
-      '.hw-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;appearance:none;border:none;background:none;font:inherit;font-size:12.5px;color:var(--dsw-alias-label-secondary);padding:8px 10px;min-height:36px;border-radius:6px;cursor:pointer}',
-      '.hw-opt:hover{background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary)}',
-      '.hw-opt.on{color:var(--dsw-alias-label-primary);font-weight:600}',
-      '.hw-optname{min-width:0;overflow-wrap:anywhere}',
-      '.hw-optmark{flex:none;font:400 10px/1 sans-serif;letter-spacing:.04em;padding:2px 6px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);opacity:.7}',
-      '.hw-ver{font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--dsw-alias-label-primary)}',
-      '.hw-tabs{display:flex;gap:26px;margin:22px 0 0;border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;scrollbar-width:none}',
-      '.hw-tabs::-webkit-scrollbar{display:none}',
-      '.hw-tab{appearance:none;border:none;background:none;font:inherit;font-size:13px;color:var(--dsw-alias-label-secondary);padding:0 0 9px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}',
-      '.hw-tab:hover{color:var(--dsw-alias-label-primary)}',
-      '.hw-tab[aria-selected="true"]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary)}',
-      '.hw-tab i{font-style:normal;font-size:10.5px;margin-left:5px;opacity:.5;font-variant-numeric:tabular-nums}',
-      '.hw-body{margin-top:26px}',
-      '.hw-h2{font:600 13px/1.6 "Iowan Old Style",Palatino,Georgia,"Songti SC",serif;letter-spacing:.1em;margin:30px 0 10px;color:var(--dsw-alias-label-secondary)}',
-      '.hw-h2:first-child{margin-top:0}',
-      '.hw-lede{font:400 15px/2.0 "Songti SC","Noto Serif CJK SC",Georgia,serif;text-indent:2em;margin:0;max-width:54rem}',
-      '.hw-quote{margin:16px 0 0;padding-left:13px;border-left:2px solid var(--dsw-alias-border-l2,var(--dsw-alias-border-l1));color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.85;text-indent:0}',
-      '.hw-stats{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 0;font-size:11.5px;color:var(--dsw-alias-label-secondary)}',
-      '.hw-stats b{display:block;font:600 18px/1.35 "Iowan Old Style",Palatino,Georgia,serif;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
-      '.hw-row{display:grid;grid-template-columns:11rem 1fr;gap:22px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}',
-      '.hw-row:last-child{border-bottom:1px solid var(--dsw-alias-border-l1)}',
-      '.hw-k{font-size:11.5px;line-height:1.75;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
-      '.hw-v{font-size:13px;line-height:1.75;min-width:0;overflow-wrap:anywhere}',
-      '.hw-note{font-size:12px;line-height:1.8;color:var(--dsw-alias-label-secondary);margin-top:4px}',
-      '.hw-ul{margin:6px 0 0;padding-left:1.1em;font-size:12.5px;line-height:1.9;color:var(--dsw-alias-label-secondary)}',
-      '.hw-ul li{margin:3px 0}',
-      '.hw-err{color:var(--dsw-alias-state-error-primary);font-size:11.5px;margin-top:4px;max-width:22rem}',
-      '.hw-titlerow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}',
-      '.hw-search{appearance:none;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;padding:5px 9px;min-height:32px;width:9rem;max-width:100%;flex:0 1 9rem}',
-      '.hw-search:focus{outline:none;border-bottom-color:var(--dsw-alias-brand-primary)}',
-      '.hw-search::placeholder{color:var(--dsw-alias-label-secondary);opacity:.7}',
-      '.hw-check input{margin:0;accent-color:var(--dsw-alias-brand-primary)}',
-      '.hw-notice{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:8px;background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-primary);font-size:12.5px;box-shadow:0 10px 28px rgb(0 0 0 / .25);max-width:24rem}',
-      '.hw-credit{font-size:11px;color:var(--dsw-alias-label-secondary);text-decoration:none;border-bottom:1px dotted var(--dsw-alias-border-l1);word-break:break-all}',
+      '.hw h1,.hw h2,.hw h3,.hw p,.hw ul,.hw ol{margin:0;padding:0}',
+      '.hw-topin,.hw-navin,.hw-main{max-width:1080px;margin:0 auto;padding-left:32px;padding-right:32px}',
+      '.hw-serif{font-family:' + SERIF + '}',
+      '.hw-prose{font-size:14px;line-height:1.75;max-width:68ch}',
+      '.hw-label{font-size:12px;line-height:1.6;letter-spacing:.08em;color:var(--dsw-alias-label-secondary)}',
+      '/* 吸顶条：毛玻璃 + 底部细线 */',
+      '.hw-top{position:sticky;top:0;z-index:30;background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dsw-alias-border-l1)}',
+      '@supports ((backdrop-filter:blur(2px)) and (background:color-mix(in srgb,red 50%,transparent))){.hw-top{background:color-mix(in srgb,var(--dsw-alias-bg-base) 82%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}}',
+      '.hw-topin{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}',
+      '.hw-brand{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;min-width:0}',
+      '.hw-title{font:600 20px/1.35 ' + SERIF + ';letter-spacing:.01em;min-width:0}',
+      '.hw-ver{font-size:12px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}',
+      '.hw-credit{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);text-decoration:none;border-bottom:1px dotted var(--dsw-alias-border-l2);overflow-wrap:anywhere;transition:color .18s ease,border-color .18s ease}',
       '.hw-credit:hover{color:var(--dsw-alias-brand-primary);border-bottom-color:var(--dsw-alias-brand-primary)}',
-      '.hw-flow{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:30px;align-items:start;margin-top:6px}',
-      '.hw-ladder{display:flex;flex-direction:column}',
-      '.hw-node{position:relative;padding:8px 0 8px 30px;font-size:13px;line-height:1.75}',
-      '.hw-node:before{content:"";position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--dsw-alias-border-l1)}',
-      '.hw-node:first-child:before{top:16px}',
-      '.hw-node:last-child:before{bottom:calc(100% - 16px)}',
-      '.hw-num{position:absolute;left:0;top:11px;width:13px;height:13px;border-radius:50%;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-size:8px;line-height:11px;text-align:center;font-variant-numeric:tabular-nums}',
-      '.hw-bound{border-left:2px solid var(--dsw-alias-border-l2,var(--dsw-alias-border-l1));padding:0 0 0 13px}',
-      '.hw-boundtitle{font-size:10.5px;letter-spacing:.14em;color:var(--dsw-alias-label-secondary);margin-bottom:8px}',
-      '.hw-bound p{margin:0 0 9px;font-size:12px;line-height:1.8;color:var(--dsw-alias-label-secondary)}',
-      '.hw-cols{columns:2;column-gap:36px}',
-      '.hw-cols>.hw-row{break-inside:avoid}',
-      '@media (max-width:1100px){.hw-cols{columns:1}}',
-      '@media (max-width:900px){.hw-flow{grid-template-columns:1fr;gap:18px}}',
-      '@media (max-width:720px){.hw-wrap{padding:20px 16px 56px}.hw-tabs{gap:18px}.hw-row{grid-template-columns:1fr;gap:2px}}',
-      '.hw-corpusbar{display:flex;gap:10px;margin:18px 0 6px}',
-      '.hw-corpusbar>.hw-search{flex:1}',
-      '.hw-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}',
-      '.hw-tbl th,.hw-tbl td{border-bottom:1px solid var(--dsw-alias-border-l1);padding:8px 10px;text-align:left;vertical-align:top}',
-      '.hw-tbl td{min-width:0;overflow-wrap:anywhere}',
-      '.hw-frame{margin-top:16px}',
-      '.hw-iframe{width:100%;height:calc(100vh - 240px);min-height:520px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:#fff;display:block}',
-      '.hw-framebar{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px}',
-      '.hw-framebar code{font:inherit;font-size:11px;opacity:.85;word-break:break-all}',
-      '.hw-link.on{color:var(--dsw-alias-brand-primary);border-bottom-color:var(--dsw-alias-brand-primary)}',
-      '.hw-pill{font-size:11px;line-height:1.7;padding:0 7px;border-radius:9px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);white-space:nowrap}',
-      '.hw-pill.live{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}',
-      '.hw-pill.bad{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}',
-      '.hw-paneaction{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 4px}',
-      '.hw-tools{display:flex;align-items:center;gap:2px 10px;flex-wrap:wrap;justify-content:flex-end;min-width:0;flex:1 1 auto}',
-      '.hw-sep{width:1px;height:16px;background:var(--dsw-alias-border-l2,var(--dsw-alias-border-l1));flex:none}',
-      '.hw-sheet{margin:10px 0 0;padding:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);display:grid;gap:2px;max-height:15rem;overflow-y:auto;overflow-x:hidden;width:100%;flex:1 1 100%}',
-      '.hw-lamp{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:15px;border:1px solid var(--dsw-alias-border-l1);background:none;font:inherit;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer}',
+      '.hw-status{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}',
+      '.hw-lamp{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);background:none;font:inherit;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary);white-space:nowrap;cursor:pointer;transition:border-color .18s ease,color .18s ease}',
       '.hw-lamp:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}',
       '.hw-lamp.on{color:var(--dsw-alias-label-primary)}',
-      '.hw-btn{appearance:none;min-height:32px;padding:5px 12px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:none;font:inherit;font-size:12.5px;color:var(--dsw-alias-label-primary);cursor:pointer}',
+      '.hw-lamp:disabled{opacity:.5;cursor:default}',
+      '.hw-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dsw-alias-label-secondary);opacity:.55}',
+      '.hw-dot.live{background:var(--dsw-alias-state-success-primary);opacity:1}',
+      '.hw-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1 1 26rem;min-width:0;flex-wrap:wrap}',
+      '/* 控件：圆角 8，最小高度 32（触屏 40） */',
+      '.hw-pickbtn{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;max-width:100%;padding:4px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:none;font:inherit;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);cursor:pointer;transition:border-color .18s ease}',
+      '.hw-pickbtn:hover{border-color:var(--dsw-alias-brand-primary)}',
+      '.hw-picklabel{flex:none;color:var(--dsw-alias-label-secondary)}',
+      '.hw-pickname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.hw-caret{flex:none;font-size:10px;opacity:.6}',
+      '.hw-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:none;font:inherit;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-primary);white-space:nowrap;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,color .18s ease}',
       '.hw-btn:hover{border-color:var(--dsw-alias-brand-primary)}',
       '.hw-btn:disabled{opacity:.45;cursor:default}',
-      '.hw-btn.primary{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}',
-      '.hw-subhead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l1)}',
-      '.hw-subhead h1{font:600 18px/1.3 "Iowan Old Style",Palatino,Georgia,"Songti SC",serif;margin:0}',
-      '.hw-browserlede{font-size:13px;line-height:1.9;color:var(--dsw-alias-label-secondary);margin:14px 0 0;max-width:52rem}',
-      '.hw-sitecard{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 0;border-top:1px solid var(--dsw-alias-border-l1)}',
-      '.hw-sitecard b{font-size:13px;font-weight:600}',
-      '.hw-sitecard .hw-grow{flex:1 1 8rem;min-width:0}',
-      '@media (max-width:820px){.hw-head{gap:10px}}',
-      '@media (max-width:560px){.hw-wrap{padding:16px 12px 48px}.hw-title{font-size:18px}.hw-tools{gap:8px 10px;font-size:11.5px}.hw-tabs{gap:16px;margin-top:16px}.hw-tab{font-size:12.5px}.hw-body{margin-top:18px}.hw-lede{font-size:14.5px;line-height:1.9}.hw-h2{font-size:12px;margin:24px 0 8px}.hw-row{grid-template-columns:1fr;gap:2px;padding:10px 0}.hw-flow{grid-template-columns:1fr;gap:14px}.hw-cols{columns:1}.hw-tbl{display:block;overflow-x:auto}.hw-tbl thead{display:none}.hw-tbl tbody,.hw-tbl tr,.hw-tbl td{display:block;width:auto}.hw-tbl tr{border-top:1px solid var(--dsw-alias-border-l1);padding:10px 0}.hw-tbl td{border:none;padding:2px 0}.hw-tbl td:before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.08em;color:var(--dsw-alias-label-secondary);opacity:.8}.hw-notice{left:12px;right:12px;transform:none;max-width:none}.hw-iframe{min-height:360px;height:70vh}.hw-tools{width:100%;justify-content:flex-start}.hw-search{flex:1 1 6rem;width:auto}}',
+      '.hw-btn.primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}',
+      '.hw-btn.primary:disabled{opacity:.45}',
+      '.hw-searchwrap{position:relative;display:flex;align-items:center;flex:0 1 13rem;min-width:8rem;max-width:100%}',
+      '.hw-search{appearance:none;width:100%;min-height:32px;padding:4px 32px 4px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.6}',
+      '.hw-search::placeholder{color:var(--dsw-alias-label-secondary);opacity:.8}',
+      '.hw-clear{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:28px;height:28px;min-height:28px;padding:0;border:none;border-radius:8px;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:14px;line-height:1;cursor:pointer}',
+      '.hw-clear:hover{color:var(--dsw-alias-brand-primary)}',
+      '.hw-clear:disabled{opacity:.35;cursor:default}',
+      '.hw-sheet{flex:1 1 100%;min-width:0;display:grid;gap:2px;padding:4px;margin-top:4px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);max-height:18rem;overflow-y:auto;overflow-x:hidden}',
+      '.hw-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:6px 12px;border:none;border-radius:8px;background:none;font:inherit;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary);text-align:left;cursor:pointer;transition:background-color .18s ease,color .18s ease}',
+      '.hw-opt:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);color:var(--dsw-alias-label-primary)}',
+      '.hw-opt.on{color:var(--dsw-alias-label-primary);font-weight:600}',
+      '.hw-opt:disabled{opacity:.45;cursor:default}',
+      '.hw-optname{min-width:0;overflow-wrap:anywhere}',
+      '.hw-optmark{flex:none;font-size:11px;line-height:1.6;padding:0 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary)}',
+      '/* 页签：胶囊式分段控件，可横向滚动 */',
+      '.hw-navin{padding-top:20px}',
+      '.hw-tabs{display:flex;align-items:center;gap:4px;padding:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-1)}',
+      '.hw-tabs::-webkit-scrollbar{display:none}',
+      '.hw-tabs.hw-fade{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}',
+      '.hw-tab{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 14px;border:none;border-radius:999px;background:none;font:inherit;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary);white-space:nowrap;cursor:pointer;transition:background-color .18s ease,color .18s ease}',
+      '.hw-tab:hover{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}',
+      '.hw-tab[aria-selected="true"]{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}',
+      '.hw-tab i{font-style:normal;font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}',
+      '/* 正文：页头、卡片、键值行 */',
+      '.hw-main{padding-top:32px;padding-bottom:96px}',
+      '.hw-pagehead{margin-bottom:24px}',
+      '.hw-pagehead h1{font:600 26px/1.35 ' + SERIF + ';letter-spacing:.01em}',
+      '.hw-pagehead p{margin-top:8px;max-width:68ch;font-size:14px;line-height:1.75;color:var(--dsw-alias-label-secondary)}',
+      '.hw-card{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:20px 24px;background:none}',
+      '.hw-stack{display:grid;gap:12px}',
+      '.hw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}',
+      '.hw-section{margin-top:24px}',
+      '.hw-section:first-child{margin-top:0}',
+      '.hw-h2{font:600 16px/1.35 ' + SERIF + ';margin:0 0 12px}',
+      '.hw-row{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:24px;align-items:start}',
+      '.hw-k{min-width:0;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
+      '.hw-v{min-width:0;font-size:14px;line-height:1.75;max-width:68ch;overflow-wrap:anywhere}',
+      '.hw-note{margin-top:4px;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);max-width:68ch}',
+      '.hw-ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75;max-width:68ch}',
+      '.hw-ul li{margin:4px 0}',
+      '.hw-ol{margin:0;padding-left:1.4em;font-size:14px;line-height:1.75;max-width:68ch}',
+      '.hw-ol li{margin:6px 0}',
+      '.hw-lede{font:400 16px/1.75 ' + SERIF + ';max-width:68ch}',
+      '.hw-quote{margin:0;padding-left:16px;border-left:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:14px;line-height:1.75;max-width:68ch}',
+      '.hw-stats{display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:8px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}',
+      '.hw-stats b{display:block;font:600 20px/1.35 ' + SERIF + ';color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
+      '.hw-empty{border:1px dashed var(--dsw-alias-border-l2);border-radius:12px;padding:20px 24px;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);max-width:68ch}',
+      '.hw-alert{margin-top:16px;border:1px solid var(--dsw-alias-state-error-primary);border-radius:12px;padding:12px 16px;color:var(--dsw-alias-state-error-primary);font-size:13px;line-height:1.75;max-width:68ch}',
+      '.hw-err{margin-top:8px;color:var(--dsw-alias-state-error-primary);font-size:13px;line-height:1.75;max-width:68ch}',
+      '/* 概览：论点、指标、条件链、边界条件、推演 */',
+      '.hw-thesis{margin:0;max-width:60ch;font:400 20px/1.75 ' + SERIF + '}',
+      '.hw-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}',
+      '.hw-metric{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:16px 20px}',
+      '.hw-metric b{display:block;font:600 26px/1.35 ' + SERIF + ';font-variant-numeric:tabular-nums}',
+      '.hw-metric span{display:block;margin-top:4px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}',
+      '.hw-flow{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:32px;align-items:start;margin-top:24px}',
+      '.hw-ladder{list-style:none;margin:0;padding:0}',
+      '.hw-node{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:20px}',
+      '.hw-node:last-child{padding-bottom:0}',
+      '.hw-node:before{content:"";position:absolute;left:13px;top:32px;bottom:0;width:1px;background:var(--dsw-alias-border-l2)}',
+      '.hw-node:last-child:before{display:none}',
+      '.hw-num{width:28px;height:28px;border-radius:999px;border:1px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-brand-primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums}',
+      '.hw-nodetext{min-width:0;padding-top:2px;font-size:14px;line-height:1.75}',
+      '.hw-bound{border-left:1px solid var(--dsw-alias-border-l2);padding-left:16px}',
+      '.hw-bound p{margin:0 0 12px;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);max-width:68ch}',
+      '.hw-bound p:last-child{margin-bottom:0}',
+      '.hw-derive{margin-top:24px;border:1px solid var(--dsw-alias-border-l2);border-left:3px solid var(--dsw-alias-brand-primary);border-radius:12px;padding:20px 24px}',
+      '.hw-derive p{margin-top:8px;font:italic 400 16px/1.75 ' + SERIF + ';max-width:68ch}',
+      '/* 规则、参考册、术语 */',
+      '.hw-rulehead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}',
+      '.hw-ruleid{flex:none;font-size:12px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
+      '.hw-ruletitle{min-width:0;font:600 16px/1.35 ' + SERIF + '}',
+      '.hw-rulebody{margin-top:8px;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);max-width:68ch}',
+      '.hw-refhead{font:600 16px/1.35 ' + SERIF + ';overflow-wrap:anywhere}',
+      '.hw-refmeta{margin-top:4px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
+      '.hw-refbody{margin-top:8px;font-size:13px;line-height:1.75;color:var(--dsw-alias-label-secondary);max-width:68ch}',
+      '.hw-termhead{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}',
+      '.hw-termzh{font:600 16px/1.35 ' + SERIF + ';overflow-wrap:anywhere}',
+      '.hw-termorig{font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
+      '.hw-termperiod{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}',
+      '.hw-termline{margin-top:8px;font-size:13px;line-height:1.75;max-width:68ch;overflow-wrap:anywhere}',
+      '/* 语料、二级页、自定义前端 */',
+      '.hw-corpusbar{display:flex;align-items:center;gap:8px;margin-bottom:16px}',
+      '.hw-corpusbar .hw-searchwrap{flex:1 1 auto;max-width:32rem}',
+      '.hw-hithead{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
+      '.hw-hittext{margin-top:8px;font-size:14px;line-height:1.75;max-width:68ch;overflow-wrap:anywhere}',
+      '.hw-subhead{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;width:100%}',
+      '.hw-subhead h1{font:600 20px/1.35 ' + SERIF + ';margin:0}',
+      '.hw-pill{font-size:12px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);white-space:nowrap}',
+      '.hw-pill.live{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}',
+      '.hw-pill.bad{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}',
+      '.hw-paneaction{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}',
+      '.hw-field{appearance:none;flex:1 1 18rem;min-width:0;min-height:36px;padding:5px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}',
+      '.hw-field:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+      '.hw-proxycard{flex:1 1 100%;margin-top:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:14px 18px;background:var(--dsw-alias-bg-layer-1)}',
+      '.hw-proxyhead{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}',
+      '.hw-sitehead{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}',
+      '.hw-sitehead b{font-size:14px;font-weight:600}',
+      '.hw-sitedomain{min-width:0;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
+      '.hw-sitebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
+      '.hw-framewrap{margin-top:8px}',
+      '.hw-framebar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}',
+      '.hw-frame{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;overflow:hidden}',
+      '.hw-iframe{width:100%;height:calc(100vh - 240px);min-height:520px;border:none;display:block;background:var(--dsw-alias-bg-base)}',
+      '.hw-tbl{width:100%;border-collapse:collapse;font-size:14px}',
+      '.hw-tbl th,.hw-tbl td{border-bottom:1px solid var(--dsw-alias-border-l1);padding:8px 10px;text-align:left;vertical-align:top}',
+      '.hw-tbl th{font-size:12px;letter-spacing:.04em;color:var(--dsw-alias-label-secondary)}',
+      '.hw-tbl td{min-width:0;overflow-wrap:anywhere}',
+      '.hw-tbl tr:last-child td{border-bottom:none}',
+      '/* 提示条：底部居中 */',
+      '.hw-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;max-width:min(24rem,calc(100vw - 32px));padding:10px 16px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.6;box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent)}',
+      '/* 焦点环、动效、触屏 */',
+      '.hw :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+      '.hw-btn:active{transform:translateY(1px)}',
+      '@media (prefers-reduced-motion:reduce){.hw *,.hw *::before,.hw *::after{transition:none !important;animation:none !important}.hw-btn:active{transform:none}}',
+      '@media (hover:none){.hw-btn,.hw-lamp,.hw-tab,.hw-opt,.hw-pickbtn,.hw-clear,.hw-search{min-height:40px}.hw-clear{width:40px}}',
+      '/* 窄屏：顶栏两行、搜索占满整行、卡片单列 */',
+      '@media (max-width:900px){.hw-flow{grid-template-columns:minmax(0,1fr)}.hw-grid{grid-template-columns:minmax(0,1fr)}}',
+      '@media (max-width:720px){',
+      '.hw-topin,.hw-navin,.hw-main{padding-left:16px;padding-right:16px}',
+      '.hw-main{padding-top:20px;padding-bottom:72px}',
+      '.hw-topin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}',
+      '.hw-brand{grid-column:1}',
+      '.hw-status{grid-column:2;margin-left:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-end}',
+      '.hw-actions{grid-column:1/-1}',
+      '.hw-proxycard{grid-column:1/-1}',
+      '.hw-searchwrap{order:5;flex:1 1 100%}',
+      '.hw-more{order:4}',
+      '.hw-sheet{order:9}',
+      '.hw-pagehead h1{font-size:24px}',
+      '.hw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}',
+      '.hw-row{grid-template-columns:minmax(0,1fr);gap:4px}',
+      '.hw-card{padding:16px 20px}',
+      '.hw-subheadin{padding-left:16px;padding-right:16px}',
+      '.hw-tbl{display:block;overflow-x:auto}',
+      '}',
+      '@media (max-width:480px){',
+      '.hw-topin,.hw-navin,.hw-main{padding-left:12px;padding-right:12px}',
+      '.hw-main{padding-top:16px;padding-bottom:56px}',
+      '.hw-card{padding:16px}',
+      '.hw-thesis{font-size:18px}',
+      '.hw-search,.hw-input,.hw-textarea{font-size:16px}',
+      '.hw-toast{left:16px;right:16px;transform:none;bottom:20px}',
+      '}',
+      '@media (max-width:560px){.hw-tbl thead{display:none}.hw-tbl tbody,.hw-tbl tr,.hw-tbl td{display:block;width:auto}.hw-tbl tr{border-top:1px solid var(--dsw-alias-border-l1);padding:10px 0}.hw-tbl td{border:none;padding:2px 0}.hw-tbl td:before{content:attr(data-label);display:block;font-size:12px;letter-spacing:.04em;color:var(--dsw-alias-label-secondary)}.hw-iframe{min-height:360px;height:70vh}}',
     ].join('\n');
 
     function read(key, fallback) {
@@ -134,7 +225,12 @@ const UPD = '/humanities-workbench/update';
       );
     }
 
-    function CorpusPane() {
+    /**
+     * Subtitle corpus search. The server does the matching; the page-wide
+     * search box only narrows the hits already on screen.
+     */
+    function CorpusPane(props) {
+      const q = (props && props.q) || '';
       const [term, setTerm] = React.useState('');
       const [state, setState] = React.useState({ busy: false, hits: [], total: 0, msg: '' });
       const run = function (value) {
@@ -151,23 +247,38 @@ const UPD = '/humanities-workbench/update';
           })
           .catch(function (e) { setState({ busy: false, hits: [], total: 0, msg: String((e && e.message) || e) }); });
       };
+      const shown = state.hits.filter(function (hit) {
+        if (!q) return true;
+        const text = [hit.bvid, hit.at, hit.text, hit.file].join(' ');
+        return text.toLowerCase().indexOf(q.toLowerCase()) >= 0;
+      });
       return h('div', null,
         h('div', { className: 'hw-corpusbar' },
-          h('input', {
-            className: 'hw-search', type: 'search', value: term, placeholder: '在字幕语料里检索，回车执行',
-            onChange: function (e) { setTerm(e.target.value); },
-            onKeyDown: function (e) { if (e.key === 'Enter') run(term); },
-          })
+          h('div', { className: 'hw-searchwrap' },
+            h('input', {
+              className: 'hw-search', type: 'search', value: term, placeholder: '在字幕语料里检索，回车执行',
+              'aria-label': '在字幕语料里检索',
+              onChange: function (e) { setTerm(e.target.value); },
+              onKeyDown: function (e) { if (e.key === 'Enter') run(term); },
+            })
+          )
         ),
-        state.msg ? h('p', { className: 'hw-note' }, state.msg) : null,
-        state.hits.length ? h('p', { className: 'hw-note' }, '共 ' + state.total + ' 段语料，命中 ' + state.hits.length + ' 条') : null,
-        state.hits.map(function (hit, i) {
-          return h('div', { key: i, className: 'hw-row' },
-            h('div', { className: 'hw-k' }, hit.bvid + (hit.at ? '，' + hit.at : '')),
-            h('div', { className: 'hw-v' }, hit.text,
-              h('div', { className: 'hw-note' }, '匹配度 ' + hit.score + '，' + hit.file))
+        state.msg ? h('div', { className: 'hw-alert' }, state.msg) : null,
+        state.busy ? h('div', { className: 'hw-empty' }, '正在检索语料…') : null,
+        !state.busy && !state.msg && !term ? h('div', { className: 'hw-empty' }, '输入一个词，回车执行；结果会列出 BV 号、时间码与原文。') : null,
+        shown.length ? h('div', { className: 'hw-note' }, '共 ' + state.total + ' 段语料，命中 ' + state.hits.length + ' 条') : null,
+        q && state.hits.length && !shown.length ? h('div', { className: 'hw-empty' }, '没有匹配「' + q + '」的内容') : null,
+        h('div', { className: 'hw-stack' }, shown.map(function (hit, i) {
+          return h('div', { key: i, className: 'hw-card' },
+            h('div', { className: 'hw-hithead' },
+              h('span', null, hit.bvid),
+              hit.at ? h('span', null, hit.at) : null,
+              h('span', null, '匹配度 ' + hit.score),
+              h('span', null, hit.file)
+            ),
+            h('p', { className: 'hw-hittext' }, hit.text)
           );
-        })
+        }))
       );
     }
 
@@ -251,28 +362,32 @@ const UPD = '/humanities-workbench/update';
         : (selfTest.ok ? '上次自检通过（' + stamp(selfTest.at) + '）：读到「' + (selfTest.title || selfTest.url || '一个页面') + '」，' + selfTest.chars + ' 字，用时 ' + (Math.round((selfTest.ms || 0) / 100) / 10) + ' 秒。'
           : '上次自检没通过（' + stamp(selfTest.at) + '）：' + (selfTest.error || '没有取到正文') + '。');
       const modeText = data && data.mode === 'headed' ? '可见窗口' : '无头窗口';
-      return h('div', null,
-        h('p', { className: 'hw-browserlede' }, '评论、动态、字幕要登录、要滚动才出来，普通抓取拿不到。插件用自己的一个浏览器配置去读，登录一次之后在后台复用，凭证只留在本机。'),
-        h('div', { className: 'hw-note', style: { marginTop: '10px' } }, selfText),
-        h('div', { className: 'hw-paneaction' },
-          h('button', { type: 'button', className: 'hw-btn' + (running ? '' : ' primary'), disabled: Boolean(state.busy) || running, onClick: function () { run('start'); } }, state.busy === 'start' ? '启动中' : '启动'),
-          h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy) || !running, onClick: function () { run('stop'); } }, state.busy === 'stop' ? '关闭中' : '关闭'),
-          h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy), onClick: function () { run('verify'); } }, state.busy === 'verify' ? '正在试抓' : '自检'),
-          h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy), onClick: function () { run('probe'); } }, state.busy === 'probe' ? '逐站检测中' : '检测登录状态'),
-          h('span', { className: 'hw-note' }, (running ? '运行中，' + modeText : '未启动，第一次抓取时自动打开') + (data && data.browser ? '；用的是 ' + data.browser : '')),
-          data && data.loginCheckedAt ? h('span', { className: 'hw-note' }, '上次检测 ' + stamp(data.loginCheckedAt)) : null
+      return h('div', { className: 'hw-stack' },
+        h('div', { className: 'hw-card' },
+          h('p', { className: 'hw-prose' }, '评论、动态、字幕要登录、要滚动才出来，普通抓取拿不到。插件用自己的一个浏览器配置去读，登录一次之后在后台复用，凭证只留在本机。'),
+          h('div', { className: 'hw-paneaction' },
+            h('button', { type: 'button', className: 'hw-btn' + (running ? '' : ' primary'), disabled: Boolean(state.busy) || running, onClick: function () { run('start'); } }, state.busy === 'start' ? '启动中' : '启动'),
+            h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy) || !running, onClick: function () { run('stop'); } }, state.busy === 'stop' ? '关闭中' : '关闭'),
+            h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy), onClick: function () { run('verify'); } }, state.busy === 'verify' ? '正在试抓' : '自检'),
+            h('button', { type: 'button', className: 'hw-btn', disabled: Boolean(state.busy), onClick: function () { run('probe'); } }, state.busy === 'probe' ? '逐站检测中' : '检测登录状态')
+          ),
+          h('div', { className: 'hw-note' }, (running ? '运行中，' + modeText : '未启动，第一次抓取时自动打开') + (data && data.browser ? '；用的是 ' + data.browser : '')),
+          data && data.loginCheckedAt ? h('div', { className: 'hw-note' }, '上次检测 ' + stamp(data.loginCheckedAt)) : null,
+          h('div', { className: 'hw-note' }, selfText),
+          state.note ? h('div', { className: 'hw-note' }, state.note) : null,
+          state.error ? h('div', { className: 'hw-err' }, state.error) : null
         ),
-        state.note ? h('div', { className: 'hw-note' }, state.note) : null,
-        state.error ? h('div', { className: 'hw-err' }, state.error) : null,
-        h('div', { style: { marginTop: '18px' } },
-          h('div', { className: 'hw-h2' }, '站点'),
-          sites.map(function (site) {
+        h('section', { className: 'hw-section' },
+          h('h2', { className: 'hw-h2' }, '站点'),
+          sites.length ? h('div', { className: 'hw-stack' }, sites.map(function (site) {
             const needsLogin = site.login !== false;
-            return h('div', { key: site.id, className: 'hw-sitecard' },
-              h('b', null, site.name),
-              h('span', { className: pillOf(site), title: site.error || site.note || '' }, statusOf(site)),
-              h('span', { className: 'hw-grow hw-note' }, String(site.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')),
-              h('span', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+            return h('div', { key: site.id, className: 'hw-card' },
+              h('div', { className: 'hw-sitehead' },
+                h('b', null, site.name),
+                h('span', { className: pillOf(site), title: site.error || site.note || '' }, statusOf(site)),
+                h('span', { className: 'hw-sitedomain' }, String(site.url || '').replace(/^https?:\/\//, '').replace(/\/$/, ''))
+              ),
+              h('div', { className: 'hw-sitebtns' },
                 needsLogin ? h('button', {
                   type: 'button', className: 'hw-btn primary', disabled: Boolean(state.busy),
                   onClick: function () { run('login', site.id); },
@@ -286,8 +401,8 @@ const UPD = '/humanities-workbench/update';
                 }, '打开')
               )
             );
-          })
-        ),
+          })) : h('div', { className: 'hw-empty' }, '还没有可用的站点。')
+        )
       );
     }
 
@@ -371,13 +486,15 @@ const UPD = '/humanities-workbench/update';
       );
     }
 
+    /** Config selector: 「配置 · 名称」 plus a caret; the list opens inside the column. */
     function Picker(props) {
       const current = props.options.filter(function (o) { return o.id === props.value; })[0] || props.options[0];
       if (!current) return null;
       return h('button', {
         type: 'button', className: 'hw-pickbtn', 'aria-haspopup': 'listbox', 'aria-expanded': props.open ? 'true' : 'false',
+        'aria-label': '配置：' + current.name,
         onClick: props.onToggle,
-      }, h('span', { className: 'hw-pickname' }, current.name), h('span', { className: 'hw-caret' }, props.open ? '\u25B4' : '\u25BE'));
+      }, h('span', { className: 'hw-picklabel' }, '配置'), h('span', { className: 'hw-pickname' }, current.name), h('span', { className: 'hw-caret' }, props.open ? '\u25B4' : '\u25BE'));
     }
 
     function Page(props) {
@@ -395,8 +512,14 @@ const UPD = '/humanities-workbench/update';
       const [switches, setSwitches] = React.useState(null);
       const [switchBusy, setSwitchBusy] = React.useState('');
       const [configOpen, setConfigOpen] = React.useState(false);
+      const [proxyOpen, setProxyOpen] = React.useState(false);
+      const [proxyDraft, setProxyDraft] = React.useState('');
+      const [proxyBusy, setProxyBusy] = React.useState(false);
       const [upd, setUpd] = React.useState(null);
       const [updateBusy, setUpdateBusy] = React.useState(false);
+      const [navFade, setNavFade] = React.useState(false);
+      const navRef = React.useRef(null);
+      const actionsRef = React.useRef(null);
       const loadUpdate = function (force) {
         setUpdateBusy(true);
         window.fetch(UPD + (force ? '?force=1' : ''), { cache: 'no-store' })
@@ -409,6 +532,10 @@ const UPD = '/humanities-workbench/update';
       const hit = function (text) {
         if (!q) return true;
         return String(text || '').toLowerCase().indexOf(q.toLowerCase()) >= 0;
+      };
+      const rowHit = function (row) {
+        const cells = Array.isArray(row) ? row : [row];
+        return cells.some(function (cell) { return hit(cell); });
       };
 
       const load = function (id) {
@@ -439,7 +566,7 @@ const UPD = '/humanities-workbench/update';
       }, []);
 
       const D = data || SNAPSHOT;
-      const H = D.meta.headings;
+      const H = (D.meta && D.meta.headings) || {};
 
       const all = ['overview', 'facts', 'tensions', 'rules', 'redlines', 'refs', 'terms', 'corpus'];
       const allowed = (D.config && D.config.tabs && D.config.tabs.length) ? D.config.tabs : all;
@@ -453,6 +580,17 @@ const UPD = '/humanities-workbench/update';
       });
       const current = tabs.indexOf(view) >= 0 ? view : tabs[0];
       const labels = { overview: t('overview'), facts: t('facts'), tensions: t('tensions'), rules: t('rules'), redlines: t('redlines'), refs: t('refs'), terms: '术语', corpus: '语料' };
+      const heads = { overview: t('overview'), facts: t('facts'), tensions: t('tensions'), rules: t('rules'), redlines: t('redlines'), refs: t('refs'), terms: '术语与译名', corpus: '语料检索' };
+      const descs = {
+        overview: '先看论点，再看它成立的条件链、边界条件与推演。',
+        facts: '可查证的事实，以及由它们推出的硬约束。',
+        tensions: '互相牵制、暂时调和不了的张力。',
+        rules: '判定与写作时遵守的规则。',
+        redlines: '不能越过的红线，以及越界时的纪律。',
+        refs: '可复用的材料与出处。',
+        terms: '术语与译名对照，异译一并收录。',
+        corpus: '在本机字幕语料里检索原话。',
+      };
       const sections = Array.isArray(D.sections) ? D.sections : [];
       const hasSections = sections.length > 0;
       const fx = D.frontend || null;
@@ -495,75 +633,170 @@ const UPD = '/humanities-workbench/update';
         reader.readAsText(file, 'utf-8');
       };
 
-      function rows(items) {
-        return h('div', null, items.map(function (r, i) {
-          return h('div', { key: i, className: 'hw-row' },
+      /* 提示条 3.2 秒后自动消失 */
+      React.useEffect(function () {
+        if (!notice) return;
+        const timer = window.setTimeout(function () { setNotice(''); }, 3200);
+        return function () { window.clearTimeout(timer); };
+      }, [notice]);
+
+      /* 下拉在列内展开：Esc 或点到列外都收起 */
+      React.useEffect(function () {
+        if (!moreOpen && !configOpen) return;
+        const onKey = function (e) {
+          if (e && e.key === 'Escape') { setMoreOpen(false); setConfigOpen(false); }
+        };
+        const onDown = function (e) {
+          const el = actionsRef.current;
+          if (el && e && e.target && typeof el.contains === 'function' && !el.contains(e.target)) { setMoreOpen(false); setConfigOpen(false); }
+        };
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('mousedown', onDown);
+        return function () {
+          window.removeEventListener('keydown', onKey);
+          window.removeEventListener('mousedown', onDown);
+        };
+      }, [moreOpen, configOpen]);
+
+      /* 页签溢出时才加两端渐隐 */
+      const tabsKey = tabs.join(',');
+      React.useEffect(function () {
+        const el = navRef.current;
+        if (!el || typeof el.addEventListener !== 'function') return;
+        const sync = function () { setNavFade(el.scrollWidth > el.clientWidth + 2); };
+        sync();
+        window.addEventListener('resize', sync);
+        return function () { window.removeEventListener('resize', sync); };
+      }, [tabsKey]);
+
+      const emptyState = function (text) { return h('div', { className: 'hw-empty' }, text); };
+      const noMatch = function () { return h('div', { className: 'hw-empty' }, '没有匹配「' + q + '」的内容'); };
+      const kvCard = function (r, i) {
+        return h('div', { key: i, className: 'hw-card' },
+          h('div', { className: 'hw-row' },
             h('div', { className: 'hw-k' }, r[0]),
             h('div', { className: 'hw-v' }, r[1], r[2] ? h('div', { className: 'hw-note' }, r[2]) : null)
-          );
+          )
+        );
+      };
+
+      function metrics() {
+        const items = [
+          [String((D.rules || []).length), '规则'],
+          [String((D.redlines || []).length), '红线'],
+          [String((D.refs || []).length), '参考册'],
+          [String((D.terms && D.terms.total) || 0), '术语表'],
+        ];
+        return h('div', { className: 'hw-metrics' }, items.map(function (k, i) {
+          return h('div', { key: i, className: 'hw-metric' }, h('b', null, k[0]), h('span', null, k[1]));
         }));
       }
 
       function overview() {
+        const chain = (D.chain || []).filter(rowHit);
+        const bound = (D.boundary || []).filter(rowHit);
+        const thesis = hit(D.thesis) ? D.thesis : '';
+        const derive = hit(D.overdetermination) ? D.overdetermination : '';
+        if (q && !chain.length && !bound.length && !thesis && !derive) return noMatch();
         return h('div', null,
-          h('p', { className: 'hw-lede' }, D.thesis),
-          h('div', { className: 'hw-stats' }, D.kpi.map(function (k, i) {
-            return h('div', { key: i }, h('b', null, k[0]), k[1]);
-          })),
-          h('h2', { className: 'hw-h2' }, H.chain),
-          h('div', { className: 'hw-flow' },
-            h('div', { className: 'hw-ladder' }, D.chain.map(function (n, i) {
-              const text = typeof n === 'string' ? n : n[0];
-              return h('div', { key: i, className: 'hw-node' }, h('span', { className: 'hw-num' }, i + 1), text);
-            })),
-            h('aside', { className: 'hw-bound' },
-              h('div', { className: 'hw-boundtitle' }, '边界条件'),
-              (D.boundary || []).map(function (b, i) { return h('p', { key: i }, b); })
+          thesis ? h('p', { className: 'hw-thesis' }, thesis) : null,
+          !q ? metrics() : null,
+          chain.length || bound.length ? h('section', { className: 'hw-section' },
+            h('h2', { className: 'hw-h2' }, H.chain || '条件链'),
+            h('div', { className: 'hw-flow' },
+              h('ol', { className: 'hw-ladder' }, chain.map(function (n, i) {
+                const text = typeof n === 'string' ? n : n[0];
+                return h('li', { key: i, className: 'hw-node' },
+                  h('span', { className: 'hw-num' }, i + 1),
+                  h('span', { className: 'hw-nodetext' }, text));
+              })),
+              bound.length ? h('aside', { className: 'hw-bound' },
+                h('div', { className: 'hw-label' }, '边界条件'),
+                bound.map(function (b, i) { return h('p', { key: i }, b); })
+              ) : null
             )
-          ),
-          h('div', { className: 'hw-quote' }, D.overdetermination)
+          ) : null,
+          derive ? h('div', { className: 'hw-derive' },
+            h('div', { className: 'hw-label' }, '推演'),
+            h('p', null, derive)
+          ) : null
         );
       }
 
       function facts() {
+        const items = D.facts || [];
+        const shown = items.filter(rowHit);
+        const inf = (D.inferences || []).filter(hit);
+        if (!items.length && !(D.inferences || []).length) return emptyState('这一套配置还没有写事实。');
+        if (q && !shown.length && !inf.length) return noMatch();
         return h('div', null,
-          h('h2', { className: 'hw-h2' }, H.facts),
-          rows(D.facts),
-          h('h2', { className: 'hw-h2' }, H.inferences),
-          h('ul', { className: 'hw-ul' }, D.inferences.map(function (x, i) { return h('li', { key: i }, x); }))
+          shown.length ? h('section', { className: 'hw-section' },
+            h('h2', { className: 'hw-h2' }, H.facts || '事实'),
+            h('div', { className: 'hw-stack' }, shown.map(kvCard))
+          ) : null,
+          inf.length ? h('section', { className: 'hw-section' },
+            h('h2', { className: 'hw-h2' }, H.inferences || '硬约束'),
+            h('div', { className: 'hw-card' }, h('ul', { className: 'hw-ul' }, inf.map(function (x, i) { return h('li', { key: i }, x); })))
+          ) : null
         );
       }
 
       function tensions() {
-        return h('div', null, h('h2', { className: 'hw-h2' }, H.tensions), rows(D.tensions));
+        const items = D.tensions || [];
+        const shown = items.filter(rowHit);
+        if (!items.length) return emptyState('这一套配置还没有写张力。');
+        if (!shown.length) return noMatch();
+        return h('div', { className: 'hw-stack' }, shown.map(kvCard));
       }
 
       function rules() {
-        return h('div', null,
-          h('h2', { className: 'hw-h2' }, H.rules),
-          h('div', { className: 'hw-cols' }, D.rules.filter(function (r) { return hit(r[0]) || hit(r[1]) || hit(r[2]); }).map(function (r, i) {
-            return h('div', { key: i, className: 'hw-row' },
-              h('div', { className: 'hw-k' }, r[0]),
-              h('div', { className: 'hw-v' }, r[1], h('div', { className: 'hw-note' }, r[2]))
-            );
-          }))
-        );
+        const items = D.rules || [];
+        const shown = items.filter(rowHit);
+        if (!items.length) return emptyState('这一套配置还没有写规则。');
+        if (!shown.length) return noMatch();
+        return h('div', { className: 'hw-stack' }, shown.map(function (r, i) {
+          return h('div', { key: i, className: 'hw-card' },
+            h('div', { className: 'hw-rulehead' },
+              h('span', { className: 'hw-ruleid' }, r[0]),
+              h('h3', { className: 'hw-ruletitle' }, r[1])
+            ),
+            r[2] ? h('p', { className: 'hw-rulebody' }, r[2]) : null
+          );
+        }));
       }
 
       function redlines() {
-        return h('div', null, h('h2', { className: 'hw-h2' }, H.redlines), rows(D.redlines), h('div', { className: 'hw-quote' }, D.redlineNote));
+        const items = D.redlines || [];
+        const shown = items.filter(rowHit);
+        const disc = (Array.isArray(D.judgment) ? D.judgment : []).filter(hit);
+        const note = hit(D.redlineNote) ? D.redlineNote : '';
+        if (!items.length && !disc.length) return emptyState('这一套配置还没有写红线。');
+        if (q && !shown.length && !disc.length && !note) return noMatch();
+        return h('div', null,
+          shown.length ? h('div', { className: 'hw-stack' }, shown.map(kvCard)) : null,
+          note ? h('div', { className: 'hw-card', style: { marginTop: '16px' } }, h('div', { className: 'hw-quote' }, note)) : null,
+          disc.length ? h('div', { className: 'hw-card', style: { marginTop: '16px' } },
+            h('div', { className: 'hw-label' }, '纪律：'),
+            h('ol', { className: 'hw-ol', style: { marginTop: '8px' } }, disc.map(function (s, i) { return h('li', { key: i }, s); }))
+          ) : null
+        );
       }
 
       function refs() {
+        const items = D.refs || [];
+        const shown = items.filter(rowHit);
+        const mats = D.materials || [];
+        if (!items.length) return emptyState('这一套配置还没有参考册。');
+        if (!shown.length) return noMatch();
         return h('div', null,
-          h('h2', { className: 'hw-h2' }, H.refs),
-          h('div', { className: 'hw-stats' }, D.materials.map(function (k, i) {
+          !q && mats.length ? h('div', { className: 'hw-stats' }, mats.map(function (k, i) {
             return h('div', { key: i }, h('b', null, k[0]), k[1]);
-          })),
-          h('div', { className: 'hw-cols' }, D.refs.filter(function (r) { return hit(r[0]) || hit(r[1]) || hit(r[2]); }).map(function (r, i) {
-            return h('div', { key: i, className: 'hw-row' },
-              h('div', { className: 'hw-k' }, r[0]),
-              h('div', { className: 'hw-v' }, r[1], h('div', { className: 'hw-note' }, r[2]))
+          })) : null,
+          h('div', { className: 'hw-grid', style: { marginTop: '16px' } }, shown.map(function (r, i) {
+            return h('div', { key: i, className: 'hw-card' },
+              h('h3', { className: 'hw-refhead' }, r[1]),
+              h('div', { className: 'hw-refmeta' }, r[0]),
+              r[2] ? h('p', { className: 'hw-refbody' }, r[2]) : null
             );
           }))
         );
@@ -572,15 +805,19 @@ const UPD = '/humanities-workbench/update';
       function termCards() {
         const list = (D.terms && D.terms.list) || [];
         const shown = list.filter(function (t) { return hit(t[0]) || hit(t[1]) || hit(t[3]) || hit(t[4]); });
+        if (!list.length) return emptyState('词表是空的。');
+        if (!shown.length) return noMatch();
         return h('div', null,
-          h('h2', { className: 'hw-h2' }, '术语与译名'),
-          h('p', { className: 'hw-note' }, '共 ' + list.length + ' 条。中文名、原文与异译都能查；词表外的词按第 21 册四步查证，不要临时造一个顺口的译名。'),
-          h('div', { className: 'hw-cols' }, shown.map(function (t, i) {
-            return h('div', { key: i, className: 'hw-row' },
-              h('div', { className: 'hw-k' }, t[0], t[2] ? h('div', { className: 'hw-note' }, t[2]) : null),
-              h('div', { className: 'hw-v' }, t[1],
-                t[3] ? h('div', { className: 'hw-note' }, '又译 ' + t[3]) : null,
-                t[4] ? h('div', { className: 'hw-note' }, t[4]) : null)
+          h('div', { className: 'hw-card' }, '共 ' + list.length + ' 条。中文名、原文与异译都能查；词表外的词按第 21 册四步查证，不要临时造一个顺口的译名。'),
+          h('div', { className: 'hw-grid', style: { marginTop: '16px' } }, shown.map(function (t, i) {
+            return h('div', { key: i, className: 'hw-card' },
+              h('div', { className: 'hw-termhead' },
+                h('h3', { className: 'hw-termzh' }, t[0]),
+                t[1] ? h('span', { className: 'hw-termorig' }, t[1]) : null,
+                t[2] ? h('span', { className: 'hw-termperiod' }, t[2]) : null
+              ),
+              t[3] ? h('div', { className: 'hw-termline' }, '又译 ' + t[3]) : null,
+              t[4] ? h('div', { className: 'hw-termline hw-note' }, t[4]) : null
             );
           }))
         );
@@ -590,35 +827,32 @@ const UPD = '/humanities-workbench/update';
         if (!spec || !spec.kind) return null;
         const items = spec.items || [];
         const title = spec.title ? h('h2', { className: 'hw-h2' }, spec.title) : null;
-        const wrap = function (node) { return h('div', { key: index, className: 'hw-sec' }, title, node); };
+        const wrap = function (node) { return h('section', { key: index, className: 'hw-section' }, title, node); };
         if (spec.kind === 'heading') return h('h2', { key: index, className: 'hw-h2' }, spec.text || spec.title || '');
         if (spec.kind === 'lede' || spec.kind === 'prose') return h('p', { key: index, className: 'hw-lede' }, spec.text || '');
         if (spec.kind === 'quote') return h('div', { key: index, className: 'hw-quote' }, spec.text || '');
-        if (spec.kind === 'list') return wrap(h('ul', { className: 'hw-ul' }, items.map(function (x, j) { return h('li', { key: j }, x); })));
-        if (spec.kind === 'rows') return wrap(h('div', null, items.map(function (r, j) {
-          return h('div', { key: j, className: 'hw-row' },
-            h('div', { className: 'hw-k' }, r[0]),
-            h('div', { className: 'hw-v' }, r[1], r[2] ? h('div', { className: 'hw-note' }, r[2]) : null));
-        })));
+        if (spec.kind === 'list') return wrap(h('div', { className: 'hw-card' }, h('ul', { className: 'hw-ul' }, items.map(function (x, j) { return h('li', { key: j }, x); }))));
+        if (spec.kind === 'rows') return wrap(h('div', { className: 'hw-stack' }, items.map(function (r, j) { return kvCard(r, j); })));
         if (spec.kind === 'stats') return h('div', { key: index, className: 'hw-stats' }, items.map(function (k, j) {
           return h('div', { key: j }, h('b', null, k[0]), k[1]);
         }));
         if (spec.kind === 'chain') return wrap(h('div', { className: 'hw-flow' },
-          h('div', { className: 'hw-ladder' }, items.map(function (n, j) {
-            return h('div', { key: j, className: 'hw-node' }, h('span', { className: 'hw-num' }, j + 1), String(n));
+          h('ol', { className: 'hw-ladder' }, items.map(function (n, j) {
+            return h('li', { key: j, className: 'hw-node' }, h('span', { className: 'hw-num' }, j + 1), h('span', { className: 'hw-nodetext' }, String(n)));
           })),
           spec.aside ? h('aside', { className: 'hw-bound' },
-            h('div', { className: 'hw-boundtitle' }, spec.aside.title || '边界条件'),
+            h('div', { className: 'hw-label' }, spec.aside.title || '边界条件'),
             (spec.aside.items || []).map(function (x, j) { return h('p', { key: j }, x); })) : null));
-        if (spec.kind === 'table') return wrap(h('table', { className: 'hw-tbl' },
+        if (spec.kind === 'table') return wrap(h('div', { className: 'hw-card' }, h('table', { className: 'hw-tbl' },
           h('thead', null, h('tr', null, (spec.columns || []).map(function (c, j) { return h('th', { key: j }, c); }))),
           h('tbody', null, (spec.rows || []).map(function (r, j) {
-            return h('tr', { key: j }, (r || []).map(function (c, k) { return h('td', { key: k }, c); }));
-          }))));
-        if (spec.kind === 'cards' || spec.kind === 'cols') return wrap(h('div', { className: 'hw-cols' }, items.map(function (c, j) {
-          return h('div', { key: j, className: 'hw-row' },
-            h('div', { className: 'hw-k' }, c.title || c[0] || ''),
-            h('div', { className: 'hw-v' }, c.text || c[1] || '', c.note ? h('div', { className: 'hw-note' }, c.note) : null));
+            return h('tr', { key: j }, (r || []).map(function (c, k) { return h('td', { key: k, 'data-label': (spec.columns || [])[k] || '' }, c); }));
+          })))));
+        if (spec.kind === 'cards' || spec.kind === 'cols') return wrap(h('div', { className: 'hw-grid' }, items.map(function (c, j) {
+          return h('div', { key: j, className: 'hw-card' },
+            h('h3', { className: 'hw-refhead' }, c.title || c[0] || ''),
+            h('p', { className: 'hw-rulebody' }, c.text || c[1] || ''),
+            c.note ? h('div', { className: 'hw-note' }, c.note) : null);
         })));
         return null;
       }
@@ -640,7 +874,7 @@ const UPD = '/humanities-workbench/update';
           })
         : hasSections
         ? h('div', null, sections.map(function (spec, i) { return blockOf(spec, i); }))
-        : current === 'corpus' ? h(CorpusPane, null)
+        : current === 'corpus' ? h(CorpusPane, { q: q })
         : current === 'facts' ? facts()
         : current === 'tensions' ? tensions()
         : current === 'rules' ? rules()
@@ -681,7 +915,21 @@ const UPD = '/humanities-workbench/update';
           title: title, 'aria-pressed': on ? 'true' : 'false',
           disabled: switchBusy === key,
           onClick: function () { setSwitch(key, !on); },
-        }, h('span', { className: 'hw-dot' + (on ? ' live' : ' bad') }), label + (on ? ' 开' : ' 关'));
+        }, h('span', { className: 'hw-dot' + (on ? ' live' : '') }), label + (on ? ' 开' : ' 关'));
+      };
+      const proxyNow = (D && D.proxy) || null;
+      const proxySourceLabel = { file: '面板设置', env: '环境变量', system: '系统设置', probe: '自动探测', none: '未使用' };
+      const saveProxy = function (value) {
+        setProxyBusy(true);
+        window.fetch(PROXY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ proxy: value }) })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            setProxyBusy(false);
+            if (json && json.error) { setNotice('代理设置失败：' + json.error); return; }
+            setNotice(json && json.cleared ? '已恢复直连' : '代理已保存');
+            load(configId);
+          })
+          .catch(function (e) { setProxyBusy(false); setNotice('代理设置失败：' + String((e && e.message) || e)); });
       };
       const version = (data && data.version) || (D && D.version) || '';
       const updateNote = !upd ? '' : (upd.error ? '查不到上游：' + upd.error : (upd.behind ? '上游已到 ' + upd.latest : (upd.latest ? '已是最新 ' + upd.latest : '')));
@@ -693,85 +941,137 @@ const UPD = '/humanities-workbench/update';
         { key: 'refine', label: '完善配置', title: '读当前这套配置与最近的使用，提出增量改动，只改这一套', run: function () { askWizard('refine', D.config); } },
         { key: 'export', label: '导出', title: '把当前这套配置导出成 Markdown', run: function () { props.exportMd && props.exportMd(D, current); } },
       ];
+      menu.push({ key: 'proxy', label: '代理设置', title: '查看当前走哪条代理，或直接改成你的机场端口', run: function () { setProxyOpen(!proxyOpen); setProxyDraft(((D.proxy && D.proxy.proxy) || '')); } });
       if (fx) menu.push({ key: 'mode', label: showCustom ? '内置视图' : '自定义前端', title: '在自定义前端与内置视图之间切换' + (fx.title ? '：' + fx.title : ''), run: toggleMode });
+
       const header = subPage
-        ? h('div', { className: 'hw-subhead' },
-            h('button', { type: 'button', className: 'hw-btn', onClick: function () { setView(prevView); } }, '← 返回'),
-            h('h1', null, '登录与抓取'),
-            h('span', { className: 'hw-pill' + (D.browser && D.browser.running ? ' live' : '') }, D.browser && D.browser.running ? '浏览器运行中' : '未启动')
+        ? h('div', { className: 'hw-top' },
+            h('div', { className: 'hw-topin' },
+              h('div', { className: 'hw-subhead' },
+                h('button', { type: 'button', className: 'hw-btn', onClick: function () { setView(prevView); } }, '← 返回'),
+                h('h1', null, '登录与抓取'),
+                h('span', { className: 'hw-pill' + (D.browser && D.browser.running ? ' live' : '') }, D.browser && D.browser.running ? '浏览器运行中' : '未启动')
+              )
+            )
           )
-        : h('div', { className: 'hw-head' },
-            h('div', { className: 'hw-titlerow' },
-              h('h1', { className: 'hw-title' }, t('title')),
-              h('span', { className: 'hw-ver', title: '当前安装的版本' }, 'v' + version),
-              h('a', { className: 'hw-credit', href: 'https://b23.tv/mNKRdjZ', target: '_blank', rel: 'noopener noreferrer' }, '技术红茶@bilibili')
-            ),
-            h('div', { className: 'hw-tools' },
-              configs.length > 1 ? h(Picker, {
-                options: configs, value: configId || (configs[0] && configs[0].id),
-                open: configOpen,
-                onToggle: function () { setConfigOpen(!configOpen); setMoreOpen(false); },
-                onChange: function (id) { setConfigOpen(false); load(id); },
-              }) : null,
-              configs.length > 1 ? h('span', { className: 'hw-sep', 'aria-hidden': 'true' }) : null,
-              lamp('method', '方法论', '方法论与本地配置进不进模型上下文：绿灯进，红灯不进；点一下切换。'),
-              lamp('corpus', '语料关键词', '问到本机字幕语料里出现过的词时，才提示去检索；点一下切换。'),
-              h('span', { className: 'hw-sep', 'aria-hidden': 'true' }),
-              h('button', { type: 'button', className: 'hw-btn', onClick: function () { setPrevView(current); setView('browser'); } }, '登录与抓取'),
-              h('input', {
-                className: 'hw-search', type: 'search', value: q, placeholder: '搜索', 'aria-label': '搜索本页内容',
-                onChange: function (e) { setQ(e.target.value); },
-              }),
-              h('button', {
-                type: 'button', className: 'hw-btn', 'aria-haspopup': 'menu', 'aria-expanded': moreOpen,
-                title: upd && upd.behind ? '上游有 ' + upd.latest : '配置维护：刷新、新建、导入、导出、完善、检查更新',
-                onClick: function () { setMoreOpen(!moreOpen); setConfigOpen(false); },
-              }, '\u22EF')
-            ),
-            configOpen && configs.length > 1 ? h('div', { className: 'hw-sheet', role: 'listbox', 'aria-label': '配置' },
-              configs.map(function (o) {
-                const on = o.id === (configId || (configs[0] && configs[0].id));
-                return h('button', {
-                  key: o.id, type: 'button', role: 'option', 'aria-selected': on ? 'true' : 'false',
-                  className: on ? 'hw-opt on' : 'hw-opt',
-                  onClick: function () { setConfigOpen(false); load(o.id); },
-                }, h('span', { className: 'hw-optname' }, o.name), on ? h('span', { className: 'hw-optmark' }, '当前') : null);
-              })
-            ) : null,
-            moreOpen ? h('div', { className: 'hw-sheet', role: 'menu' },
-              updateLink ? h('a', { className: 'hw-opt', href: updateLink, target: '_blank', rel: 'noopener noreferrer' }, h('span', { className: 'hw-optname' }, '上游有 ' + upd.latest + '，看更新说明')) : null,
-              menu.map(function (row) {
-                return h('button', {
-                  key: row.key, type: 'button', role: 'menuitem', className: 'hw-opt',
-                  disabled: Boolean(row.disabled), title: row.title || '',
-                  onClick: function () { setMoreOpen(false); row.run(); },
-                }, h('span', { className: 'hw-optname' }, row.label));
-              }),
-              h('label', { className: 'hw-opt', title: '导入配置：JSON、Markdown 或纯文本' },
-                h('span', { className: 'hw-optname' }, '导入'),
+        : h('div', { className: 'hw-top' },
+            h('div', { className: 'hw-topin' },
+              h('div', { className: 'hw-brand' },
+                h('div', { className: 'hw-title' }, t('title')),
+                h('span', { className: 'hw-ver', title: '当前安装的版本' }, 'v' + version),
+                h('a', { className: 'hw-credit', href: 'https://b23.tv/mNKRdjZ', target: '_blank', rel: 'noopener noreferrer' }, '技术红茶@bilibili')
+              ),
+              h('div', { className: 'hw-status' },
+                lamp('method', '方法论', '方法论与本地配置进不进模型上下文：绿灯进，红灯不进；点一下切换。'),
+                lamp('corpus', '语料关键词', '问到本机字幕语料里出现过的词时，才提示去检索；点一下切换。')
+              ),
+              h('div', { className: 'hw-actions', ref: actionsRef },
+                configs.length > 1 ? h(Picker, {
+                  options: configs, value: configId || (configs[0] && configs[0].id),
+                  open: configOpen,
+                  onToggle: function () { setConfigOpen(!configOpen); setMoreOpen(false); },
+                  onChange: function (id) { setConfigOpen(false); load(id); },
+                }) : null,
+                h('button', { type: 'button', className: 'hw-btn', onClick: function () { setPrevView(current); setView('browser'); } }, '登录与抓取'),
+                h('div', { className: 'hw-searchwrap' },
+                  h('input', {
+                    className: 'hw-search', type: 'search', value: q, placeholder: '搜索本页', 'aria-label': '搜索本页内容',
+                    onChange: function (e) { setQ(e.target.value); },
+                  }),
+                  h('button', {
+                    type: 'button', className: 'hw-clear', 'aria-label': '清除搜索', title: '清除搜索',
+                    disabled: !q, onClick: function () { setQ(''); },
+                  }, '\u00D7')
+                ),
+                h('button', {
+                  type: 'button', className: 'hw-btn hw-more', 'aria-haspopup': 'menu', 'aria-expanded': moreOpen,
+                  'aria-label': '维护', title: (updateNote ? updateNote + '。' : '') + '配置维护：刷新、新建、导入、导出、完善、检查更新',
+                  onClick: function () { setMoreOpen(!moreOpen); setConfigOpen(false); },
+                }, '\u22EF'),
+                configOpen && configs.length > 1 ? h('div', { className: 'hw-sheet', role: 'listbox', 'aria-label': '配置' },
+                  configs.map(function (o) {
+                    const on = o.id === (configId || (configs[0] && configs[0].id));
+                    return h('button', {
+                      key: o.id, type: 'button', role: 'option', 'aria-selected': on ? 'true' : 'false',
+                      className: on ? 'hw-opt on' : 'hw-opt',
+                      onClick: function () { setConfigOpen(false); load(o.id); },
+                    }, h('span', { className: 'hw-optname' }, o.name), on ? h('span', { className: 'hw-optmark' }, '当前') : null);
+                  })
+                ) : null,
+                moreOpen ? h('div', { className: 'hw-sheet', role: 'menu' },
+                  updateLink ? h('a', { className: 'hw-opt', href: updateLink, target: '_blank', rel: 'noopener noreferrer' }, h('span', { className: 'hw-optname' }, '上游有 ' + upd.latest + '，看更新说明')) : null,
+                  menu.map(function (row) {
+                    return h('button', {
+                      key: row.key, type: 'button', role: 'menuitem', className: 'hw-opt',
+                      disabled: Boolean(row.disabled), title: row.title || '',
+                      onClick: function () { setMoreOpen(false); row.run(); },
+                    }, h('span', { className: 'hw-optname' }, row.label));
+                  }),
+                  h('label', { className: 'hw-opt', title: '导入配置：JSON、Markdown 或纯文本' },
+                    h('span', { className: 'hw-optname' }, '导入'),
+                    h('input', {
+                      type: 'file', accept: '.json,.md,.txt,.markdown', style: { display: 'none' },
+                      onChange: function (e) { setMoreOpen(false); doImport(e.target.files && e.target.files[0]); e.target.value = ''; },
+                    })
+                  )
+                ) : null
+              ),
+            proxyOpen ? h('div', { className: 'hw-proxycard' },
+              h('div', { className: 'hw-proxyhead' }, '代理',
+                h('span', { className: 'hw-pill' + (proxyNow && proxyNow.proxy ? ' live' : '') },
+                  proxySourceLabel[(proxyNow && proxyNow.source) || 'none'] || '未知')),
+              h('p', { className: 'hw-note' },
+                proxyNow && proxyNow.proxy
+                  ? '当前走 ' + proxyNow.proxy + (proxyNow.mode === 'socks-unsupported' ? '，但 SOCKS 不被 Node 侧支持，请填 HTTP 端口' : '')
+                  : '当前没有用代理，直连外网。机场的 HTTP 端口一般是 7890 或 7897；填上后浏览器与抓取会一起走它。'),
+              h('div', { className: 'hw-paneaction' },
                 h('input', {
-                  type: 'file', accept: '.json,.md,.txt,.markdown', style: { display: 'none' },
-                  onChange: function (e) { setMoreOpen(false); doImport(e.target.files && e.target.files[0]); e.target.value = ''; },
-                })
+                  className: 'hw-field', type: 'text', value: proxyDraft, placeholder: 'http://127.0.0.1:7890',
+                  'aria-label': '代理地址', onChange: function (e) { setProxyDraft(e.target.value); },
+                }),
+                h('button', { type: 'button', className: 'hw-btn', disabled: proxyBusy,
+                  onClick: function () { saveProxy(proxyDraft); } }, proxyBusy ? '保存中' : '保存'),
+                h('button', { type: 'button', className: 'hw-btn', disabled: proxyBusy || !(proxyNow && proxyNow.proxy),
+                  onClick: function () { saveProxy(''); } }, '恢复直连')
               )
             ) : null
+            )
           );
-      return h('div', { className: 'hw' },
-        h('style', null, CSS),
-        h('div', { className: 'hw-wrap' },
-          header,
-          (subPage || hasSections || showCustom) ? null : h('div', { className: 'hw-tabs', role: 'tablist' }, tabs.map(function (key) {
+
+      const nav = (subPage || hasSections || showCustom) ? null : h('div', { className: 'hw-nav' },
+        h('div', { className: 'hw-navin' },
+          h('div', { className: 'hw-tabs' + (navFade ? ' hw-fade' : ''), role: 'tablist', ref: navRef }, tabs.map(function (key) {
             return h('button', {
               key: key, type: 'button', role: 'tab', className: 'hw-tab',
               'aria-selected': current === key ? 'true' : 'false',
               onClick: function () { setView(key); write(VIEW_KEY, key); },
             }, labels[key], counts[key] == null ? null : h('i', null, counts[key]));
-          })),
-          h('div', { className: 'hw-body', role: 'tabpanel' }, body),
-          state.message ? h('div', { className: 'hw-err' }, state.message) : null,
-          D.frontendError ? h('div', { className: 'hw-err' }, '自定义前端未启用：' + D.frontendError) : null,
-          notice ? h('div', { className: 'hw-notice' }, notice) : null
+          }))
         )
+      );
+
+      const headTitle = showCustom ? (fx.title || '自定义前端')
+        : hasSections ? ((D.config && D.config.name) || '配置内容')
+        : (heads[current] || '');
+      const headDesc = showCustom ? '这套配置自带一份前端，隔离在自己的帧里运行。'
+        : hasSections ? '这套配置用自己的段落结构。'
+        : (descs[current] || '');
+      const pagehead = subPage ? null : h('div', { className: 'hw-pagehead' },
+        h('h1', null, headTitle),
+        h('p', null, headDesc)
+      );
+
+      return h('div', { className: 'hw' },
+        h('style', null, CSS),
+        header,
+        nav,
+        h('div', { className: 'hw-main' },
+          pagehead,
+          h('div', { className: 'hw-body' + (subPage ? '' : ' hw-tabpanel'), role: subPage ? null : 'tabpanel' }, state.busy && !data ? emptyState('正在读取这套配置…') : body),
+          state.message ? h('div', { className: 'hw-alert' }, state.message) : null,
+          D.frontendError ? h('div', { className: 'hw-alert' }, '自定义前端未启用：' + D.frontendError) : null
+        ),
+        notice ? h('div', { className: 'hw-toast', role: 'status', 'aria-live': 'polite' }, notice) : null
       );
     }
 
@@ -833,6 +1133,12 @@ const UPD = '/humanities-workbench/update';
             (D.refs || []).forEach(function (r) { push('- **' + r[0] + '** ' + r[1] + '：' + (r[2] || '')); });
           } else {
             (D[tab] || []).forEach(function (r) { push('- ' + [].concat(r).filter(Boolean).join('，')); });
+            if (tab === 'redlines' && Array.isArray(D.judgment) && D.judgment.length) {
+              push('');
+              push('## 纪律');
+              push('');
+              D.judgment.forEach(function (s) { push('- ' + s); });
+            }
           }
           const blob = new Blob([out.join('\n')], { type: 'text/markdown;charset=utf-8' });
           const a = document.createElement('a');

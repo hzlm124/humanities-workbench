@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { lookup } from 'node:dns/promises'
+import { proxyFetch } from './net.mjs'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 const COOKIES = join(homedir(), '.dsh', 'humanities-workbench', 'cookies.json')
@@ -153,7 +154,7 @@ export async function readPage(url, options = {}) {
         const cookie = cookieFor(parsed.host)
         if (cookie) { headers.cookie = cookie; usedCookie = true }
       }
-      response = await fetch(current, { headers, redirect: 'manual', signal: controller.signal })
+      response = await proxyFetch(current, { headers, redirect: 'manual', signal: controller.signal })
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get('location')
         if (!location) break
@@ -215,7 +216,7 @@ export async function wikiExtract(query, lang = 'zh', maxChars = 6000) {
   const find = new URLSearchParams({ action: 'query', list: 'search', srsearch: query, srlimit: '1', format: 'json' })
   let found
   try {
-    found = await (await fetch(base + '?' + find, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) })).json()
+    found = await (await proxyFetch(base + '?' + find, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) })).json()
   } catch (error) {
     return { found: false, query, lang, reason: '维基百科不可达：' + String(error.message || error) }
   }
@@ -224,7 +225,7 @@ export async function wikiExtract(query, lang = 'zh', maxChars = 6000) {
   const get = new URLSearchParams({ action: 'query', prop: 'extracts', explaintext: '1', redirects: '1', format: 'json', titles: hit.title })
   let page
   try {
-    page = await (await fetch(base + '?' + get, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) })).json()
+    page = await (await proxyFetch(base + '?' + get, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) })).json()
   } catch (error) {
     return { found: false, query, lang, reason: '维基百科不可达：' + String(error.message || error) }
   }

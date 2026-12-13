@@ -10,6 +10,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { tokenize } from './knowledge.mjs'
 import { readState } from './state.mjs'
+import { probe as probeFfmpeg } from './media.mjs'
 
 const MAX_DIGEST = 1600
 export const SKILL_NAME = 'humanities-research'
@@ -52,6 +53,18 @@ export function redlineLabels(panel, limit) {
   return out
 }
 
+/** Judgment discipline: short sentences a config set may carry (≤6 shown). */
+export function judgmentLines(panel, limit) {
+  const rows = panel && Array.isArray(panel.judgment) ? panel.judgment : []
+  const out = []
+  for (const row of rows) {
+    if (out.length >= (limit || 6)) break
+    const text = clip(row, 70)
+    if (text) out.push(text)
+  }
+  return out
+}
+
 /** The digest itself. Pure: same inputs, same string. */
 export function buildDigest(options) {
   const o = options || {}
@@ -63,12 +76,18 @@ export function buildDigest(options) {
   if (thesis) lines.push('框架：' + thesis)
   const reds = redlineLabels(panel, 4)
   if (reds.length) lines.push('红线：' + reds.join('；') + '。')
+  const forecast = clip(panel && panel.overdetermination, 220)
+  if (forecast) lines.push('推演：' + forecast)
+  const discipline = judgmentLines(panel, 6)
+  if (discipline.length) lines.push('纪律：' + discipline.join(''))
   const note = clip(panel && panel.redlineNote, 90)
   if (note) lines.push('红线优先级：' + note)
   const bounds = (panel && Array.isArray(panel.boundary) ? panel.boundary : []).slice(0, 2)
   const boundText = bounds.map(function (b) { return clip(b, 40) }).filter(Boolean)
   if (boundText.length) lines.push('边界：' + boundText.join('；') + '。')
   lines.push('执行：查证、推演、文本精读、设定审计这类任务，先加载 ' + SKILL_NAME + ' 技能，按它的命题表、来源层级、账本与定位符走；结论注明出处（来源、页码或段落号），没有定位符的结论标为待查。')
+  const media = clip(o.mediaHint, 180)
+  if (media) lines.push(media)
   const hint = clip(o.corpusHint, 200)
   if (hint) lines.push(hint)
   const text = lines.join('\n')
@@ -159,7 +178,12 @@ export function digestFor(input) {
         corpusHint = '语料：本机字幕语料里出现过「' + terms.join('、') + '」，需要原话或时间码就调 hw_corpus 检索。'
       }
     }
-    return buildDigest({ configName: (o.config && o.config.name) || '默认配置', panel, corpusHint })
+    let mediaHint = ''
+    try {
+      const ff = probeFfmpeg()
+      if (ff.found) mediaHint = '本机有 ffmpeg：要把视频里的音轨或内嵌字幕抽出来，用 hw_media（audio/subs/remux），产物落在 media 目录，不要自己拼命令行。'
+    } catch { /* 探测失败就当没有 */ }
+    return buildDigest({ configName: (o.config && o.config.name) || '默认配置', panel, corpusHint, mediaHint })
   } catch {
     return ''
   }

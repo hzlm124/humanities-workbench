@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path'
 import { homedir } from 'node:os'
 import { spawn, spawnSync } from 'node:child_process'
 import { assertFetchable, isPrivateIp } from './tools.mjs'
+import { resolveProxy } from './net.mjs'
 
 export const PROFILE_DIR = join(homedir(), '.dsh', 'humanities-workbench', 'browser')
 const DEFAULT_PORT = 9411
@@ -371,6 +372,8 @@ async function startBrowser(options = {}) {
     '--disable-sync',
     '--disable-features=Translate,OptimizationHints,MediaRouter',
   ]
+  const { url: proxy } = await resolveProxy()
+  if (proxy && /^https?:\/\//i.test(proxy)) args.push('--proxy-server=' + proxy)
   if (want === 'headless') args.push('--headless=new', '--window-size=1280,900')
   args.push('about:blank')
   let child

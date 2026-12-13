@@ -141,6 +141,11 @@ const overview = render(payload, 'overview')
 check('overview still renders', overview.nodes > 40 && overview.text.indexOf('边界条件') >= 0, overview.nodes + ' nodes')
 check('tabs list terms', overview.text.indexOf('术语') >= 0)
 
+const redView = render(payload, 'redlines')
+check('redline tab shows the discipline', redView.text.indexOf('纪律：') >= 0 && redView.text.indexOf('不加「部分」') >= 0, redView.nodes + ' nodes')
+const noDisc = Object.assign({}, payload, { judgment: [] })
+check('no discipline block without the field', render(noDisc, 'redlines').text.indexOf('纪律：') < 0)
+
 const bare = Object.assign({}, payload, { terms: { total: 0, list: [] } })
 const bareView = render(bare, 'overview')
 check('no terms tab without a table', bareView.text.indexOf('术语与译名') < 0)

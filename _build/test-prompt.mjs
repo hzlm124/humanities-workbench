@@ -21,6 +21,8 @@ const panel = {
   boundary: ['自由受共同体规范约束', '国家消亡是双重任务'],
   redlines: [['红线一', '非目的论', '不写必然走向'], ['红线二', '不作自由主义前提', '不用个人自由权作最终回溯'], ['红线三', 'fiction 标记', '架空标 fiction']],
   redlineNote: '红线三 > 红线一 > 其余',
+  overdetermination: '必然性只在情势中成立，不写必然走向。',
+  judgment: ['事实逐条核对，不加「部分」', '观点对就说对，不挂「但是」'],
 }
 writeFileSync(join(skill, 'profile', 'panel.json'), JSON.stringify(panel), 'utf8')
 
@@ -44,6 +46,8 @@ try {
   const on = digestFor({ config, state: { method: true, corpus: true }, skillDir: skill, userText: '今天天气如何' })
   check('digest names the config', on.indexOf('技术红茶') >= 0, on.slice(0, 40))
   check('digest carries red lines', on.indexOf('非目的论') >= 0 && on.indexOf('不作自由主义前提') >= 0)
+  check('digest carries the discipline', on.indexOf('纪律：') >= 0 && on.indexOf('不加「部分」') >= 0, on.slice(0, 40))
+  check('digest carries the forecast rule', on.indexOf('推演：') >= 0 && on.indexOf('必然性只在情势中成立') >= 0)
   check('digest points at the skill', on.indexOf(SKILL_NAME) >= 0 && on.indexOf('定位符') >= 0)
   check('digest stays short', on.length > 80 && on.length <= 1600, 'len=' + on.length)
   check('no corpus hint without a hit', on.indexOf('语料：') < 0)
@@ -65,7 +69,9 @@ try {
   check('last user message read', lastUserText(fakeSession) === '这段怎么读')
   check('broken session never throws', lastUserText({ surface: { nodes: [1] }, eventAt: () => { throw new Error('boom') } }) === '')
 
-  check('missing panel still yields a digest', buildDigest({ configName: 'x', panel: readPanel(join(root, 'nope')) }).indexOf('humanities-research') > 0)
+  const bare = buildDigest({ configName: 'x', panel: readPanel(join(root, 'nope')) })
+  check('missing panel still yields a digest', bare.indexOf('humanities-research') > 0)
+  check('missing panel adds no discipline', bare.indexOf('纪律：') < 0 && bare.indexOf('推演：') < 0)
 } finally {
   rmSync(root, { recursive: true, force: true })
 }

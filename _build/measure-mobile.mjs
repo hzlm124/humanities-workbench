@@ -178,7 +178,10 @@ try {
       ' scroll: document.documentElement.scrollWidth,' +
       ' body: document.body.scrollWidth,' +
       ' wide: Array.prototype.slice.call(document.querySelectorAll("#root *")).filter(function (el) {' +
-        ' var r = el.getBoundingClientRect(); return r.right > window.innerWidth + 1 && r.width > 0' +
+        ' var r = el.getBoundingClientRect(); if (!(r.width > 0 && r.right > window.innerWidth + 1)) return false;' +
+        ' var p = el.parentElement;' +
+        ' while (p && p !== document.body) { var ox = window.getComputedStyle(p).overflowX; if (ox === "auto" || ox === "scroll") return false; p = p.parentElement; }' +
+        ' return true;' +
       ' }).slice(0, 4).map(function (el) { return el.tagName + "." + String(el.className || "").slice(0, 40) }),' +
       ' small: Array.prototype.slice.call(document.querySelectorAll("button, input")).filter(function (el) {' +
         ' var r = el.getBoundingClientRect(); return r.height > 0 && r.height < 24' +
@@ -186,19 +189,19 @@ try {
       ' lamps: document.querySelectorAll(".hw-lamp").length,' +
       ' opts: document.querySelectorAll(".hw-sheet .hw-opt").length,' +
       ' menuOver: (function () {' +
-        ' var m = document.querySelector(".hw-sheet"); var w = document.querySelector(".hw-wrap");' +
+        ' var m = document.querySelector(".hw-sheet"); var w = document.querySelector(".hw-actions");' +
         ' if (!m || !w) return null; var a = m.getBoundingClientRect(), b = w.getBoundingClientRect();' +
         ' return Math.round(Math.max(b.left - a.left, a.right - b.right));' +
       ' })(),' +
-      ' headtools: document.querySelectorAll(".hw-tools").length,' +
-      ' headver: document.querySelectorAll(".hw-head .hw-ver").length,' +
-      ' headpick: document.querySelectorAll(".hw-tools .hw-pickbtn").length,' +
-      ' headupd: document.querySelectorAll(".hw-tools .hw-btn").length,' +
-      ' headtext: document.querySelector(".hw-head") ? String(document.querySelector(".hw-head").textContent || "") : "",' +
-      ' headleft: (function () { var t = document.querySelector(".hw-title"); var m = document.querySelector(".hw-tools");' +
+      ' headtools: document.querySelectorAll(".hw-actions").length,' +
+      ' headver: document.querySelectorAll(".hw-brand .hw-ver").length,' +
+      ' headpick: document.querySelectorAll(".hw-actions .hw-pickbtn").length,' +
+      ' headupd: document.querySelectorAll(".hw-actions .hw-btn").length,' +
+      ' headtext: document.querySelector(".hw-top") ? String(document.querySelector(".hw-top").textContent || "") : "",' +
+      ' headleft: (function () { var t = document.querySelector(".hw-brand"); var m = document.querySelector(".hw-actions");' +
         ' if (!t || !m) return 999; return Math.round(Math.abs(t.getBoundingClientRect().left - m.getBoundingClientRect().left));' +
       ' })(),' +
-      ' headdy: (function () { var t = document.querySelector(".hw-title"); var m = document.querySelector(".hw-tools");' +
+      ' headdy: (function () { var t = document.querySelector(".hw-brand"); var m = document.querySelector(".hw-actions");' +
         ' if (!t || !m) return null; var a = t.getBoundingClientRect(), b = m.getBoundingClientRect();' +
         ' return Math.round(Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)));' +
       ' })(),' +
@@ -213,8 +216,8 @@ try {
     checks.push({ name: width + ' 两个开关灯存在', ok: overview.lamps === 2, detail: 'lamps=' + overview.lamps })
     const openList = await measure('file:///' + files.config.replace(/\\/g, '/'), 'terms', width)
     checks.push({ name: width + ' 配置列表在列内展开', ok: openList.opts >= 2 && openList.menuOver !== null && openList.menuOver <= 1, detail: 'opts=' + openList.opts + ' over=' + openList.menuOver })
-    checks.push({ name: width + ' 一条工具列收齐控件', ok: openList.headtools === 1 && openList.headver === 1 && openList.headpick === 1 && openList.headupd === 2, detail: 'tools=' + openList.headtools + ' ver=' + openList.headver + ' pick=' + openList.headpick + ' btn=' + openList.headupd })
-    checks.push({ name: width + ' 标题与工具列对齐', ok: openList.headdy !== null && (openList.headdy <= 10 || openList.headleft <= 4), detail: 'dy=' + openList.headdy + ' dleft=' + openList.headleft })
+    checks.push({ name: width + ' 一条动作列收齐控件', ok: openList.headtools === 1 && openList.headver === 1 && openList.headpick === 1 && openList.headupd === 2, detail: 'actions=' + openList.headtools + ' ver=' + openList.headver + ' pick=' + openList.headpick + ' btn=' + openList.headupd })
+    checks.push({ name: width + ' 品牌与动作列对齐', ok: openList.headdy !== null && (openList.headdy <= 10 || openList.headleft <= 4), detail: 'dy=' + openList.headdy + ' dleft=' + openList.headleft })
     checks.push({ name: width + ' 页头没有实时文字', ok: openList.headtext.indexOf('实时') < 0 && openList.headtext.indexOf('快照') < 0, detail: JSON.stringify(String(openList.headtext).slice(0, 60)) })
     checks.push({ name: width + ' 配置列表不越界', ok: openList.wide.length === 0 && openList.scroll <= openList.inner, detail: JSON.stringify(openList.wide) + ' scroll=' + openList.scroll + ' inner=' + openList.inner })
     checks.push({ name: width + ' 配置项不小于 24px', ok: openList.small.length === 0, detail: JSON.stringify(openList.small) })

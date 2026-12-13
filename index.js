@@ -18,12 +18,15 @@ import { readState, writeState } from './state.mjs'
 import { checkUpdate, localVersion } from './update.mjs'
 import { digestFor, lastUserText } from './prompt.mjs'
 import { collect as collectBili } from './bili.mjs'
+import { probe as probeFfmpeg, extractAudio, extractSubs, remux, MEDIA_DIR } from './media.mjs'
+import { proxyReport, setProxy } from './net.mjs'
 
 export const DATA_PATH = '/humanities-workbench/data.json'
 export const CONFIGS_PATH = '/humanities-workbench/configs.json'
 export const IMPORT_PATH = '/humanities-workbench/import'
 export const CORPUS_PATH = '/humanities-workbench/corpus.json'
 export const BROWSER_PATH = '/humanities-workbench/browser'
+export const PROXY_PATH = '/humanities-workbench/proxy'
 export const STATE_PATH = '/humanities-workbench/state'
 export const UPDATE_PATH = '/humanities-workbench/update'
 export const CORPUS_FILE = join(homedir(), '.dsh', 'humanities-workbench', 'corpus.json')
@@ -571,6 +574,40 @@ ctx.effect(() => ctx.tools.register({
   }), 'humanities-workbench: hw_grab')
 
   ctx.effect(() => ctx.tools.register({
+    name: 'hw_media',
+    description: '本地音视频与字幕处理，走本机 ffmpeg：action=probe 先看机器上有没有；audio 提取音轨（mp3/m4a/wav）；subs 抽出内嵌字幕轨道存成 srt；remux 无损转封装。产物默认落在 ~/.dsh/humanities-workbench/media/。B 站视频的 CC 字幕要用 hw_bili，这里处理的是本地文件或直链。没有 ffmpeg 时 probe 会给出放哪儿或设哪个环境变量的明确提示，不要猜。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['probe', 'audio', 'subs', 'remux'], description: 'probe 只查环境；其余三种需要 input' },
+        input: { type: 'string', description: '本地文件路径或 http(s) 直链' },
+        output: { type: 'string', description: '输出路径；相对路径落在 media 目录下，可省略' },
+        format: { type: 'string', enum: ['mp3', 'm4a', 'wav'], description: 'action=audio 时的音频格式，默认 mp3' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+    output,
+    async execute(args) {
+      const action = String(args.action || 'probe')
+      if (action === 'probe') return JSON.stringify({ ...probeFfmpeg(), mediaDir: MEDIA_DIR })
+      const input = String(args.input || '').trim()
+      if (!input) return JSON.stringify({ ok: false, error: '缺少 input' })
+      if (!/^(https?:\/\/|[A-Za-z]:[\\/]|\/|\\\\)/i.test(input)) {
+        return JSON.stringify({ ok: false, error: 'input 需要是本地绝对路径或 http(s) 直链' })
+      }
+      try {
+        if (action === 'audio') return JSON.stringify(extractAudio(input, args.output, { format: args.format }))
+        if (action === 'subs') return JSON.stringify(extractSubs(input, args.output))
+        if (action === 'remux') return JSON.stringify(remux(input, args.output))
+        return JSON.stringify({ ok: false, error: '未知 action：' + action })
+      } catch (error) {
+        return JSON.stringify({ ok: false, error: String((error && error.message) || error) })
+      }
+    },
+  }), 'humanities-workbench: hw_media')
+
+  ctx.effect(() => ctx.tools.register({
     name: 'hw_search',
     description: '在站点里搜一遍，返回结果标题与链接：bing 走网页搜索，zhihu 走站内搜索，bilibili 走视频搜索。前两个用插件的浏览器配置，登录过的站能看到登录后才显示的结果。',
     parameters: {
@@ -673,7 +710,7 @@ export function apply(ctx, config) {
     resource: async (request) => {
       const id = new URL(request.url).searchParams.get('config') || undefined
       if (id && id !== readState().config && listConfigs().some((c) => c.id === id)) writeState({ config: id })
-      return json({ ...payload(id), browser: panelBrowser(await browserInfo()) })
+      return json({ ...payload(id), browser: panelBrowser(await browserInfo()), proxy: await proxyReport() })
     },
   }), 'humanities-workbench: data')
 
@@ -783,6 +820,41 @@ export function apply(ctx, config) {
       })
     },
   }), 'humanities-workbench: browser')
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: PROXY_PATH,
+    handler: (req, res) => {
+      const send = (code, body) => {
+        res.statusCode = code
+        res.setHeader('content-type', 'application/json; charset=utf-8')
+        res.setHeader('cache-control', 'no-store')
+        res.end(JSON.stringify(body))
+      }
+      if (req.method !== 'POST') return send(405, { error: 'POST only' })
+      const chunks = []
+      let size = 0
+      let stopped = false
+      req.on('data', (chunk) => {
+        if (stopped) return
+        chunks.push(chunk)
+        size += chunk.length
+        if (size > 4096) { stopped = true; send(413, { error: '请求体过大' }); req.destroy() }
+      })
+      req.on('end', async () => {
+        if (stopped) return
+        let body = {}
+        try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { body = {} }
+        const value = String((body && body.proxy) || '').trim()
+        if (value && !/^(https?|socks5?):\/\/[^\s]+$/i.test(value)) {
+          return send(400, { error: '代理地址应形如 http://127.0.0.1:7890' })
+        }
+        const result = setProxy(value)
+        if (!result.ok) return send(500, { error: result.error })
+        send(200, { ok: true, cleared: result.cleared, proxy: await proxyReport() })
+      })
+    },
+  }), 'humanities-workbench: proxy')
+
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',

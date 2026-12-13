@@ -33,7 +33,7 @@ export function defaultSubsDir() {
   return ''
 }
 
-const EMPTY_PANEL = { thesis: '', chain: [], boundary: [], facts: [], inferences: [], tensions: [], redlines: [], redlineNote: '', sections: [] }
+const EMPTY_PANEL = { thesis: '', chain: [], boundary: [], facts: [], inferences: [], tensions: [], redlines: [], judgment: [], redlineNote: '', sections: [] }
 
 /** Neutral section labels; a skill set may override any of them in panel.json. */
 const DEFAULT_HEADINGS = {
@@ -185,6 +185,7 @@ export function buildData(options = {}) {
     tensions: panel.tensions,
     rules: parsedRules,
     redlines: panel.redlines,
+    judgment: Array.isArray(panel.judgment) ? panel.judgment : [],
     redlineNote: panel.redlineNote,
     sections: Array.isArray(panel.sections) ? panel.sections : [],
     frontend: panel.frontend || null,
